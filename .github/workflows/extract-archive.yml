@@ -1,5 +1,9 @@
 name: Extract uploaded project archive
 on:
+  push:
+    paths:
+      - '.github/workflows/extract-archive.yml'
+      - 'DOC-20261208-WA0022.zip'
   workflow_dispatch:
 permissions:
   contents: write
