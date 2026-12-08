@@ -1,0 +1,26 @@
+name: Extract uploaded project archive
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract all files
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/unpacked
+          unzip -oq DOC-20261208-WA0022.zip -d /tmp/unpacked
+          test -n "$(find /tmp/unpacked -mindepth 1 -print -quit)"
+          shopt -s dotglob nullglob
+          items=(/tmp/unpacked/*)
+          if [ "${#items[@]}" -eq 1 ] && [ -d "${items[0]}" ]; then cp -a "${items[0]}/." .; else cp -a /tmp/unpacked/. .; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -m 'Extract complete uploaded project archive' || true
+          git push
